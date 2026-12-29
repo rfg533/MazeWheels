@@ -32,7 +32,7 @@
 #include "main.h"
 #include "natives.h"
 
-#define MOD_VERSION "1.0.0"
+#define MOD_VERSION "1.0.1"
 
 namespace {
 
@@ -938,9 +938,52 @@ void AddPictures() {
 #include "Update.h"
 
 // Waits, and shows what there is to show meanwhile.
+// A small line at the top, once, when the mod works and Maze Speedworks isn't there to say it in its own banner. It is gone before
+// the question about an update can come. TRUE while it shows.
+bool LoadedNote(ULONGLONG time) {
+    constexpr ULONGLONG WAIT = 500, FADE = 500, STAY = 4400;
+    static ULONGLONG ready;
+    static bool over;
+    if (over || !g_ready || g_failed || g_partsAdded != RIM_COUNT) return false;
+    if (!PLAYER::PLAYER_PED_ID().valid() || CAM::IS_SCREEN_FADED_OUT() || DLC::GET_IS_LOADING_SCREEN_ACTIVE()) return ready = 0, false;
+    if (!ready) {
+        ready = time;
+        over = FindMod("MazeSpeedworks.asi") != nullptr;
+        LogLine("a", "Loaded: %s.", over ? "Maze Speedworks says so in its banner" : "said in our own line");
+        return !over;
+    }
+    ULONGLONG age = time - ready;
+    if (age < WAIT) return true;
+    age -= WAIT;
+    if (age >= STAY) return over = true, false;
+    const float in = std::min(1.0f, std::min(age, STAY - age) / (float)FADE);
+    auto faded = [in](uint32_t colour) { return (colour & 0xFFFFFF00) | (uint32_t)((colour & 0xFF) * in); };
+    // Sizes in parts of the window's height, so it looks the same on a wide screen.
+    constexpr int WIDE = 500, HIGH = 84; // of the picture
+    static const int picture = [] {
+        HRSRC found = FindResourceA(g_module, "NOTE", (LPCSTR)RT_RCDATA);
+        HGLOBAL loaded = found && SizeofResource(g_module, found) == WIDE * HIGH * 4 ? LoadResource(g_module, found) : nullptr;
+        return loaded ? createTextureFromPixels((const uint32_t*)LockResource(loaded), WIDE, HIGH) : -1;
+    }();
+    const float h = 0.036f, w = h * WIDE / HIGH / WindowShape(), x = 0.5f - w / 2;
+    const float y = 0.03f;
+    if (picture >= 0) drawImage(picture, x, y, w, h, in);
+    else {
+        drawRect(x, y, w, h, faded(0x150F24E6));
+        drawTextFont("Maze Wheels", x + w * 0.05f, y + h * 0.25f, h * 0.45f, faded(0xFFFFFFFF), 0, 3);
+    }
+    drawTextFont(MOD_VERSION, x + w * (1 - 22.0f / WIDE), y + h * 0.36f, h * 0.29f, faded(0x1FE0D6FF), 2, 3);
+    drawRect(x + w * 0.025f, y + h * 0.97f, w * 0.95f * (1 - age / (float)STAY), h * 0.03f, faded(0x1FE0D6FF)); // the time it stays
+    return true;
+}
+
+
 void Pause(DWORD time) {
     const ULONGLONG until = GetTickCount64() + time;
-    for (ULONGLONG now; (now = GetTickCount64()) < until;) scriptWait(Screen(now) ? 0 : (DWORD)std::min<ULONGLONG>(until - now, 100));
+    for (ULONGLONG now; (now = GetTickCount64()) < until;) {
+        const bool note = LoadedNote(now), shown = Screen(now) || note;
+        scriptWait(shown ? 0 : (DWORD)std::min<ULONGLONG>(until - now, 100));
+    }
 }
 
 // ---- Hooks and setup ----
@@ -1151,6 +1194,7 @@ extern "C" __declspec(dllexport) void ViceHookOnLoad() { FirstTry(); }
 
 // Maze Speedworks 1.3.9 asks for this and says so in its banner. The other is for mods that use the same place on the screen.
 extern "C" __declspec(dllexport) int MazeWheelsReady() { return g_ready && !g_failed && g_partsAdded == RIM_COUNT ? 1 : 0; }
+extern "C" __declspec(dllexport) int MazeWheelsNote() { return MazeWheelsReady(); } // it has a line of its own, others go under it
 extern "C" __declspec(dllexport) int MazeWheelsUpdating() { return g_update != UPDATE_NONE ? 1 : 0; }
 
 BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID exiting) {

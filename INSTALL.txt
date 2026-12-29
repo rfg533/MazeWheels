@@ -1,4 +1,4 @@
-MAZE WHEELS 1.0.0 - INSTALLATION
+MAZE WHEELS 1.0.1 - INSTALLATION
 ================================
 By maze179
 

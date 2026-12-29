@@ -6,7 +6,7 @@
 
 **35 new rims. Zero good taste.**
 
-![Version](https://img.shields.io/badge/version-1.0.0-ff4fb4)
+![Version](https://img.shields.io/badge/version-1.0.1-ff4fb4)
 ![Game build](https://img.shields.io/badge/game_build-1.0.2.1-12bdbb)
 ![Add-on for](https://img.shields.io/badge/add--on_for-Maze_Speedworks-ffb84d)
 ![Licence](https://img.shields.io/badge/licence-MIT-7c3a9c)
@@ -35,6 +35,11 @@ A bear. A koala. A dragon that bites kerbs. Maze Wheels adds **35 rims made from
 ![Straight from the game](images/3-in-game.jpg)
 ![Paint them any colour](images/4-any-colour.jpg)
 ![All 35 rims](images/7-all-35-rims.jpg)
+
+## 🆕 New in 1.0.1
+
+- Without Maze Speedworks, a small line at the top of the screen now says that the mod is loaded. With Maze Speedworks, its start banner says so as before.
+- The rims, prices and settings are unchanged.
 
 ## 📋 Requirements
 

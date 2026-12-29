@@ -1,6 +1,12 @@
 MAZE WHEELS - CHANGES
 =====================
 
+1.0.1
+- Without Maze Speedworks, a small line at the top of the screen now
+  says that the mod is loaded. With Maze Speedworks, its start banner
+  says so as before.
+- The rims, prices and settings are unchanged.
+
 1.0.0
 - First version: 35 new rims for the workshop, each with its own
   picture, name and price.

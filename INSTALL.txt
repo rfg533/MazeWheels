@@ -1,0 +1,50 @@
+MAZE WHEELS 1.0.0 - INSTALLATION
+================================
+By maze179
+
+Maze Wheels is an add-on for Maze Speedworks, and it also works on its
+own. It doesn't need Maze Engines.
+
+WHAT YOU NEED
+- Game build 1.0.2.1
+- ViceHook 0.32.0 or newer:
+  https://github.com/0x000NULL/vicehook/releases
+- VISE 1.0.1 or newer, which loads the models
+- About 50 MB of free space
+
+GOES WELL WITH
+- Maze Speedworks. From 1.3.9 its start banner also says "+ Maze Wheels":
+  https://github.com/rfg533/MazeSpeedworks/releases
+
+INSTALL
+1. Close the game.
+2. Open the folder that contains ViceHook.dll. This is your launcher's
+   mods folder, not the game folder. For VODKA it is usually:
+   %LOCALAPPDATA%\VODKA\mods
+3. Copy everything from the mods folder of this archive into that folder:
+   MazeWheels.asi and the stream folder. If Windows asks, let it merge the
+   folders.
+4. Start the game, drive into a workshop and open the rims under Wheels.
+   The new ones are on the page Maze Wheels.
+
+IF IT DOESN'T WORK
+- The tyre has no rim: the models aren't loaded. Check that VISE is
+  installed and that the stream folder is next to MazeWheels.asi.
+- There is no page Maze Wheels: check the game build and look in
+  MazeWheels.log.
+- For a report, send MazeWheels.log and MazeWheels.previous.log, which are
+  next to the mod.
+
+UPDATE
+The mod can update itself. When there is a new version, it asks you after
+the game loads. Hold A or Enter to download it, then restart the game.
+Only the files that changed are downloaded. To turn this off, put these
+two lines in MazeWheels.ini next to the mod:
+[Updates]
+CheckAtStart=0
+
+UNINSTALL
+First fit rims of the game to the cars that have ours, and save. Then
+close the game and delete:
+- MazeWheels.asi, and the .ini, .log and .old files with that name
+- the files that start with maze_rim_ in stream\addon

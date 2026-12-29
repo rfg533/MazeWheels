@@ -1,0 +1,6 @@
+MAZE WHEELS - CHANGES
+=====================
+
+1.0.0
+- First version: 35 new rims for the workshop, each with its own
+  picture, name and price.

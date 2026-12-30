@@ -1,6 +1,17 @@
 MAZE WHEELS - CHANGES
 =====================
 
+1.1.0
+- 8 new rims in old-school styles, 43 in all: Bloc Party, One Star
+  Review, Crazy Eights, Moral Compass, High Five, Plot Twist, Group
+  Therapy and Old Money.
+- All 43 rims now carry the Maze Performance name, engraved small on
+  the lip.
+- 38 of them also have our maze disc logo in the middle.
+- New shop pictures to match.
+- The first 35 rims keep their names, prices and colours. Rims you
+  already bought get the new look by themselves.
+
 1.0.1
 - Without Maze Speedworks, a small line at the top of the screen now
   says that the mod is loaded. With Maze Speedworks, its start banner

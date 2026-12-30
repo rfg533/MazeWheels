@@ -4,9 +4,9 @@
 
 # 🛞 Maze Wheels 🌴
 
-**35 new rims. Zero good taste.**
+**43 new rims. Zero good taste.**
 
-![Version](https://img.shields.io/badge/version-1.0.1-ff4fb4)
+![Version](https://img.shields.io/badge/version-1.1.0-ff4fb4)
 ![Game build](https://img.shields.io/badge/game_build-1.0.2.1-12bdbb)
 ![Add-on for](https://img.shields.io/badge/add--on_for-Maze_Speedworks-ffb84d)
 ![Licence](https://img.shields.io/badge/licence-MIT-7c3a9c)
@@ -20,11 +20,11 @@
 > ## 🏁 An add-on for Maze Speedworks that also works on its own
 > Maze Wheels belongs to the [Maze Speedworks](https://github.com/rfg533/MazeSpeedworks) family, but you don't need Maze Speedworks or [Maze Engines](https://github.com/rfg533/MazeEngines) to use it. Together they work too.
 
-A bear. A koala. A dragon that bites kerbs. Maze Wheels adds **35 rims made from scratch** to the workshop, on a page of their own next to the game's rims. You buy, paint and change them the way you already know.
+A bear. A koala. A dragon that bites kerbs. Maze Wheels adds **43 rims made from scratch** to the workshop, on a page of their own next to the game's rims. You buy, paint and change them the way you already know.
 
 ## ✨ What you get
 
-- 🛞 **35 new rims**, from Bare Minimum ($400) to Dirty Money ($15,000)
+- 🛞 **43 new rims**, from Main Squeeze ($350) to Dirty Money ($15,000)
 - 🎨 **Every wheel paint of the game works on them**, with a chrome, gold or black accent
 - 🖼️ A picture, a name and a price for each one in the workshop
 - 📏 They follow the wheel size and the tyres you pick
@@ -33,20 +33,25 @@ A bear. A koala. A dragon that bites kerbs. Maze Wheels adds **35 rims made from
 
 ![From Bare Minimum to Dirty Money](images/2-bare-minimum-to-dirty-money.jpg)
 ![Straight from the game](images/3-in-game.jpg)
-![Paint them any colour](images/4-any-colour.jpg)
-![All 35 rims](images/7-all-35-rims.jpg)
+![Paint them any colour](images/6-any-colour.jpg)
+![8 new rims](images/4-eight-new-rims.jpg)
+![Now a real brand](images/5-now-a-real-brand.jpg)
+![All 43 rims](images/8-all-43-rims.jpg)
 
-## 🆕 New in 1.0.1
+## 🆕 New in 1.1.0
 
-- Without Maze Speedworks, a small line at the top of the screen now says that the mod is loaded. With Maze Speedworks, its start banner says so as before.
-- The rims, prices and settings are unchanged.
+- 8 new rims in old-school styles, 43 in all: Bloc Party, One Star Review, Crazy Eights, Moral Compass, High Five, Plot Twist, Group Therapy and Old Money.
+- All 43 rims now carry the Maze Performance name, engraved small on the lip.
+- 38 of them also have our maze disc logo in the middle.
+- New shop pictures to match.
+- The first 35 rims keep their names, prices and colours. Rims you already bought get the new look by themselves.
 
 ## 📋 Requirements
 
 - 🎮 Game build **1.0.2.1**. On any other build the mod turns itself off
 - 🪝 [**ViceHook**](https://github.com/0x000NULL/vicehook/releases) 0.32.0 or newer
 - 📦 **VISE** 1.0.1 or newer, which loads the models
-- 💽 About 50 MB of free space
+- 💽 About 70 MB of free space
 - 🏁 Recommended: [**Maze Speedworks**](https://github.com/rfg533/MazeSpeedworks/releases/latest). From 1.3.9 its start banner also shows "+ Maze Wheels"
 
 Made with VODKA 0.9.2, ViceHook 0.35.0 and VISE 1.0.1. Other setups are untested, so reports are welcome.

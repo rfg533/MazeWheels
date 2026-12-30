@@ -31,8 +31,9 @@
 #include <vector>
 #include "main.h"
 #include "natives.h"
+#include "Notes.h"
 
-#define MOD_VERSION "1.1.0"
+#define MOD_VERSION "1.1.1"
 
 namespace {
 
@@ -1035,6 +1036,10 @@ bool Hook(const char* name, uintptr_t rva, const uint8_t (&expected)[7], T detou
         if (next != target) id = hookInstall(g_module, next, (void*)detour, (void**)original, nullptr, 0);
         if (id > 0) LogLine("a", "The %s function is shared with another mod.", name);
     }
+    if (id <= 0 && maze::Share(target, (void*)detour, (void**)original)) {
+        LogLine("a", "The %s function is shared with another mod, by a jump of our own.", name);
+        return true;
+    }
     if (id <= 0) {
         if (!g_quietTry) LogLine("a", "Couldn't hook the %s function.", name);
         return false;
@@ -1045,11 +1050,13 @@ bool Hook(const char* name, uintptr_t rva, const uint8_t (&expected)[7], T detou
 
 
 void RemoveHooks() {
+    maze::Unshare();
     for (int id : g_hookIds) hookRemove(id);
     g_hookIds.clear();
 }
 
 void RestoreAll() {
+    maze::LetGo();
     g_updateStop = true;
     g_stopTrying = true;
     if (g_ready) Guarded(PAGES_REMOVE);
@@ -1068,15 +1075,19 @@ void LoadSettings() {
 
 // The game shows an empty wheel for a rim without its model, so all of them have to be there.
 bool ModelsThere() {
-    std::string folder = PathNextToPlugin(".asi");
-    folder.erase(folder.find_last_of("\\/") + 1);
+    const std::wstring files_ = FilesFolder();
+    if (BringOwnFiles()) return false;
+    auto there = [&](const std::string& file) { return maze::Exists(files_ + std::wstring(file.begin(), file.end())); };
+    auto missing = [&](const std::string& file) {
+        LogLine("a", "A file is missing: %ls%s. The mod is off.", files_.c_str(), file.c_str());
+        maze::Tell("Maze Wheels is off: files are missing", {"Copy the stream and textures folders of the download into this folder:", maze::Utf8(files_), "Then restart the game."});
+        return false;
+    };
     for (const Rim& rim : RIMS) {
         if (rim.model == DONOR_MODEL) continue;
         for (const char* end : {"", "_hi", "_mid"}) {
-            std::string file = folder + "stream\\addon\\maze_rim_" + rim.key + end + ".zdr";
-            if (GetFileAttributesA(file.c_str()) != INVALID_FILE_ATTRIBUTES) continue;
-            LogLine("a", "A model is missing: %s. The mod is off.", file.c_str());
-            return false;
+            std::string file = std::string("stream\\addon\\maze_rim_") + rim.key + end + ".zdr";
+            if (!there(file)) return missing(file);
         }
     }
     if (GetModuleHandleA("vise_core.dll")) return true;
@@ -1090,6 +1101,10 @@ bool Start() {
     if (!g_game || !build) return false;
     if (build != GAME_BUILD) {
         LogLine("a", "This game build isn't supported: %u, the mod is made for %u. The mod is off.", build, GAME_BUILD);
+        return true;
+    }
+    if (!maze::OnlyOne("MazeWheels")) {
+        LogLine("a", "Another copy of Maze Wheels runs already, so this one is off. Keep only one, in mods or in plugins.");
         return true;
     }
     if (!ModelsThere()) return true;
@@ -1149,14 +1164,16 @@ void FirstTry() {
 }
 
 void ScriptMain() {
+    maze::TellNews(IniPath().c_str(), MOD_VERSION, "What's new in Maze Wheels " MOD_VERSION, {"Runs next to Speedworks and Exhausts with VISE alone too.", "Finds its files by itself, also from the plugins folder.", "Tells you when files are missing."});
     StartUpdateCheck(); // a game build the mod doesn't know is when an update matters most
     for (int i = 0; !TryStart() && i < (g_game && getGameVersion() ? 1 : 20); i++) scriptWait(500);
     if (!g_ready) {
         LogLine("a", "The mod is off.");
         while (true) Pause(60000);
     }
-    textLabelSet(OWN_PAGE, "Maze Wheels");
-    for (const Rim& rim : RIMS) textLabelSet(rim.item, rim.title);
+    maze::SetName(OWN_PAGE, "Maze Wheels");
+    for (const Rim& rim : RIMS) maze::SetName(rim.item, rim.title);
+    if (maze::FinishNames("maze_wheels")) LogLine("a", "Names: %d refused, VISE's scripts folder got a file with them.", maze::g_namesRefused);
     LogLine("a", "While loading: %d parts of %d, %d model entries and %d sets of %d added, %d rims of the game seen, shop items %s.", (int)g_partsAdded, RIM_COUNT, (int)g_entriesAdded, (int)g_setsAdded, SET_COUNT,
             (int)g_rimItems.size(), g_inTime ? "in time" : "late");
     int menus = -1, rim = -2, asked = 0;
@@ -1203,7 +1220,7 @@ extern "C" __declspec(dllexport) void ViceHookOnLoad() { FirstTry(); }
 // Maze Speedworks 1.3.9 asks for this and says so in its banner. The other is for mods that use the same place on the screen.
 extern "C" __declspec(dllexport) int MazeWheelsReady() { return g_ready && !g_failed && g_partsAdded == RIM_COUNT ? 1 : 0; }
 extern "C" __declspec(dllexport) int MazeWheelsNote() { return MazeWheelsReady(); } // it has a line of its own, others go under it
-extern "C" __declspec(dllexport) int MazeWheelsUpdating() { return g_update != UPDATE_NONE ? 1 : 0; }
+extern "C" __declspec(dllexport) int MazeWheelsUpdating() { return g_update != UPDATE_NONE || maze::Noting() ? 1 : 0; }
 
 BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID exiting) {
     if (reason == DLL_PROCESS_ATTACH) {

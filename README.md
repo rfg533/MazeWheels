@@ -6,7 +6,7 @@
 
 **43 new rims. Zero good taste.**
 
-![Version](https://img.shields.io/badge/version-1.1.0-ff4fb4)
+![Version](https://img.shields.io/badge/version-1.1.1-ff4fb4)
 ![Game build](https://img.shields.io/badge/game_build-1.0.2.1-12bdbb)
 ![Add-on for](https://img.shields.io/badge/add--on_for-Maze_Speedworks-ffb84d)
 ![Licence](https://img.shields.io/badge/licence-MIT-7c3a9c)
@@ -38,7 +38,18 @@ A bear. A koala. A dragon that bites kerbs. Maze Wheels adds **43 rims made from
 ![Engraved, not stickered](images/7-engraved.jpg)
 ![All 43 rims](images/8-all-43-rims.jpg)
 
-## 🆕 New in 1.1.0
+## 🆕 New in 1.1.1
+
+- Maze Wheels, Maze Speedworks and Maze Exhausts now run together with VISE's own ViceHook. Before, only the first one worked.
+- The mod finds its models by itself, also when it is in the plugins folder. If they are in the wrong folder, it moves them and asks you to restart the game.
+- If files are missing, a message on the screen says so and names the right folder.
+- The updater also works when the mod is in the plugins folder.
+- After an update, the mod shows what's new once. Hold the button to close it.
+- The rims, prices and settings are unchanged.
+
+> **Is the mod in your `plugins` folder?** Then 1.1.0 can't replace itself. Close the game and copy the new files by hand this one time.
+
+## 🔧 New in 1.1.0
 
 - 8 new rims in old-school styles, 43 in all: Bloc Party, One Star Review, Crazy Eights, Moral Compass, High Five, Plot Twist, Group Therapy and Old Money.
 - All 43 rims now carry the Maze Performance name, engraved small on the lip.
@@ -49,18 +60,27 @@ A bear. A koala. A dragon that bites kerbs. Maze Wheels adds **43 rims made from
 ## 📋 Requirements
 
 - 🎮 Game build **1.0.2.1**. On any other build the mod turns itself off
-- 🪝 [**ViceHook**](https://github.com/0x000NULL/vicehook/releases) 0.32.0 or newer
+- 🪝 [**ViceHook**](https://github.com/0x000NULL/vicehook/releases) 0.32.0 or newer, or only VISE, which has a ViceHook of its own
 - 📦 **VISE** 1.0.1 or newer, which loads the models
 - 💽 About 70 MB of free space
 - 🏁 Recommended: [**Maze Speedworks**](https://github.com/rfg533/MazeSpeedworks/releases/latest). From 1.3.9 its start banner also shows "+ Maze Wheels"
 
-Made with VODKA 0.9.2, ViceHook 0.35.0 and VISE 1.0.1. Other setups are untested, so reports are welcome.
+Tested with VODKA 0.9.2 and VISE 1.2.2, both with ViceHook 0.38.1 and with VISE alone. Other launchers are untested, so reports are welcome.
 
 ## 🔧 Installation
 
 1. 📥 Close the game and download the ZIP from [Releases](../../releases/latest).
-2. 📂 Copy everything from the `mods` folder of the ZIP into the folder that contains `ViceHook.dll`: `MazeWheels.asi` and `stream`. Let Windows merge the folders. This is your launcher's mods folder, not the game folder.
-3. 🏎️ Start the game, drive into a workshop and open the rims under **Wheels**. The new ones are on the page **Maze Wheels**.
+2. 📂 Open the folder of your launcher, not the game folder. For VODKA it is `%LOCALAPPDATA%\VODKA`.
+3. 🔎 Look in its `mods` folder and copy the files:
+
+| Is `ViceHook.dll` there? | What to copy |
+|---|---|
+| **Yes** | Everything from the ZIP's `mods` folder into your `mods` folder |
+| **No, you only have VISE** | `MazeWheels.asi` into `plugins`, which is next to `mods`. `stream` into `mods` |
+
+Use one of the two, never both. Let Windows merge the folders.
+
+4. 🏎️ Start the game, drive into a workshop and open the rims under **Wheels**. The new ones are on the page **Maze Wheels**.
 
 Removing the mod? See [INSTALL.txt](INSTALL.txt).
 

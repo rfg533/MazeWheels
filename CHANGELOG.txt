@@ -1,6 +1,19 @@
 MAZE WHEELS - CHANGES
 =====================
 
+1.1.1
+- Maze Wheels, Maze Speedworks and Maze Exhausts now run together with
+  VISE's own ViceHook. Before, only the first one worked.
+- The mod finds its models by itself, also when it is in the plugins
+  folder. If they are in the wrong folder, it moves them and asks you to
+  restart the game.
+- If files are missing, a message on the screen says so and names the
+  right folder.
+- The updater also works when the mod is in the plugins folder.
+- After an update, the mod shows what's new once. Hold the button to
+  close it.
+- The rims, prices and settings are unchanged.
+
 1.1.0
 - 8 new rims in old-school styles, 43 in all: Bloc Party, One Star
   Review, Crazy Eights, Moral Compass, High Five, Plot Twist, Group

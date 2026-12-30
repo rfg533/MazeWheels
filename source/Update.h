@@ -64,6 +64,7 @@ std::wstring ModFolder() {
     std::wstring own = path;
     return own.substr(0, own.find_last_of(L"\\/") + 1);
 }
+std::wstring FilesFolder() { return maze::FilesFolder(ModFolder()); }
 
 struct UpdateFile {
     std::string name; // in the release
@@ -264,10 +265,38 @@ bool GoodPath(const std::string& path) {
     return false;
 }
 
+// Files that lie beside the plugin while VISE reads another folder go there. TRUE when some did: VISE has looked already, so
+// they work from the next start.
+bool BringOwnFiles() {
+    const std::wstring own = ModFolder(), files = FilesFolder();
+    if (maze::SameFolder(own, files)) return false;
+    int moved = 0;
+    bool good = true;
+    for (const char* folder : FOLDERS) {
+        std::wstring at(folder, folder + strlen(folder));
+        for (wchar_t& c : at) if (c == L'/') c = L'\\';
+        const int count = maze::BringFiles(own, files, at, L"maze_rim*");
+        if (count < 0) good = false;
+        else moved += count;
+    }
+    if (!good) Log("Files: not all could be moved to %s.", maze::Utf8(files).c_str());
+    if (!moved) return false;
+    Log("Files: %d moved to %s, where VISE reads them.", moved, maze::Utf8(files).c_str());
+    maze::Tell("Maze Wheels: restart the game once", {"The mod moved its models and textures to where VISE reads them.", "They work after you restart the game."});
+    return true;
+}
+
+// Once the player is in the world VISE has had its time.
+void NoteNoVise() {
+    if (GetModuleHandleA("vise_core.dll")) return;
+    Log("VISE isn't in the game, so nothing brings the models in.");
+    if (maze::FirstToSay("VISE")) maze::Tell("The Maze mods need VISE", {"VISE brings the models into the game, and it isn't running.", "Get it at github.com/letilav0/VISE/releases, then restart the game."});
+}
+
 // Before the game opens the files: those that an update couldn't replace while it ran.
 void FinishUpdate() {
     for (const char* folder : FOLDERS) {
-        std::wstring at = ModFolder() + std::wstring(folder, folder + strlen(folder));
+        std::wstring at = FilesFolder() + std::wstring(folder, folder + strlen(folder));
         WIN32_FIND_DATAW found;
         HANDLE search = FindFirstFileW((at + L"maze_rim_*.next").c_str(), &found);
         if (search == INVALID_HANDLE_VALUE) continue;
@@ -283,7 +312,7 @@ void FinishUpdate() {
 // The list: a line for each file with its SHA-256, size and path.
 bool ReadList(const std::vector<uint8_t>& data, std::vector<UpdateFile>* files) {
     std::string text(data.begin(), data.end());
-    const std::wstring folder = ModFolder();
+    const std::wstring folder = FilesFolder();
     for (size_t at = 0; at < text.size();) {
         size_t end = std::min(text.find('\n', at), text.size());
         std::string line = text.substr(at, end - at);
@@ -337,11 +366,11 @@ bool LoadUpdate() {
     }
     Log("Update: %d of %d models changed, %.1f MB.", (int)changed.size(), (int)listed.size(), size / 1e6);
     ULARGE_INTEGER room;
-    if (GetDiskFreeSpaceExW(ModFolder().c_str(), &room, nullptr, nullptr) && room.QuadPart < (uint64_t)size + (200ull << 20)) return Log("Update: not enough room on the drive."), false;
+    if (GetDiskFreeSpaceExW(FilesFolder().c_str(), &room, nullptr, nullptr) && room.QuadPart < (uint64_t)size + (200ull << 20)) return Log("Update: not enough room on the drive."), false;
     g_updateSize = size;
     bool good = true;
     for (const char* folder : FOLDERS) {
-        std::wstring at = ModFolder() + std::wstring(folder, folder + strlen(folder));
+        std::wstring at = FilesFolder() + std::wstring(folder, folder + strlen(folder));
         for (size_t i = 0; i < at.size(); i++) if (at[i] == L'/') CreateDirectoryW(at.substr(0, i).c_str(), nullptr);
     }
     changed.push_back(release[1]); // the plugin last, so it never comes without the others
@@ -399,6 +428,7 @@ constexpr uint64_t HOLD = 800;
 bool g_keyDown[ANSWER_COUNT];
 
 void OnKey(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL, BOOL isUp) {
+    maze::NoteKey(key, isUp);
     for (int i = 0; i < ANSWER_COUNT; i++) {
         if ((int)key == ANSWER_KEYS[i][0] || (int)key == ANSWER_KEYS[i][1]) g_keyDown[i] = !isUp;
     }
@@ -506,9 +536,11 @@ bool OurTurn(uint64_t time, uint64_t ready) {
 bool Screen(uint64_t clock) {
     static uint64_t ready;
     static bool turn;
-    if (g_update == UPDATE_NONE && !turn) return false;
+    static bool looked;
+    if (looked && !turn && g_update == UPDATE_NONE && !maze::Noting()) return false;
     if (!PLAYER::PLAYER_PED_ID().valid() || CAM::IS_SCREEN_FADED_OUT() || DLC::GET_IS_LOADING_SCREEN_ACTIVE()) return ready = 0, false;
     if (!ready) ready = clock;
-    if (!turn) turn = OurTurn(clock, ready);
-    return turn && ShowUpdate(clock);
+    if (!looked && clock - ready > 5000) looked = true, NoteNoVise();
+    if (!turn && (g_update != UPDATE_NONE || maze::Noting())) turn = OurTurn(clock, ready);
+    return turn && (ShowUpdate(clock) || maze::ShowNote(g_module, clock));
 }

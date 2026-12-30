@@ -31,11 +31,11 @@ A bear. A koala. A dragon that bites kerbs. Maze Wheels adds **43 rims made from
 - 💾 They are saved with the car, like the game's own rims
 - 🔄 Updates itself when you say yes, and downloads only what changed
 
-![From Bare Minimum to Dirty Money](images/2-bare-minimum-to-dirty-money.jpg)
-![Straight from the game](images/3-in-game.jpg)
-![Paint them any colour](images/6-any-colour.jpg)
-![8 new rims](images/4-eight-new-rims.jpg)
-![Now a real brand](images/5-now-a-real-brand.jpg)
+![Your car, our rims](images/2-seen-in-the-game.jpg)
+![Paint them any colour](images/3-any-colour.jpg)
+![Look closer](images/4-look-closer.jpg)
+![Subtle was sold out](images/5-subtle-was-sold-out.jpg)
+![Engraved, not stickered](images/7-engraved.jpg)
 ![All 43 rims](images/8-all-43-rims.jpg)
 
 ## 🆕 New in 1.1.0

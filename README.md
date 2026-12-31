@@ -6,7 +6,7 @@
 
 **43 new rims. Zero good taste.**
 
-![Version](https://img.shields.io/badge/version-1.1.1-ff4fb4)
+![Version](https://img.shields.io/badge/version-1.1.5-ff4fb4)
 ![Game build](https://img.shields.io/badge/game_build-1.0.2.1-12bdbb)
 ![Add-on for](https://img.shields.io/badge/add--on_for-Maze_Speedworks-ffb84d)
 ![Licence](https://img.shields.io/badge/licence-MIT-7c3a9c)
@@ -40,7 +40,13 @@ A bear. A koala. A dragon that bites kerbs. Maze Wheels adds **43 rims made from
 ![Engraved, not stickered](images/7-engraved.jpg)
 ![All 43 rims](images/8-all-43-rims.jpg)
 
-## 🆕 New in 1.1.1
+## 🆕 New in 1.1.5
+
+- Some launchers start mods only after the game has read its parts, for example with VISE alone. The rims were missing from the workshop there. Now they are added afterwards.
+- The log now says what the game runs on, which helps with reports.
+- The rims, prices and settings are unchanged.
+
+## 🔧 New in 1.1.1
 
 - Maze Wheels, Maze Speedworks and Maze Exhausts now run together with VISE's own ViceHook. Before, only the first one worked.
 - The mod finds its models by itself, also when it is in the plugins folder. If they are in the wrong folder, it moves them and asks you to restart the game.
@@ -67,7 +73,7 @@ A bear. A koala. A dragon that bites kerbs. Maze Wheels adds **43 rims made from
 - 💽 About 70 MB of free space
 - 🏁 Recommended: [**Maze Speedworks**](https://github.com/rfg533/MazeSpeedworks/releases/latest). From 1.3.9 its start banner also shows "+ Maze Wheels"
 
-Tested with VODKA 0.9.2 and VISE 1.2.2, both with ViceHook 0.38.1 and with VISE alone. Other launchers are untested, so reports are welcome.
+Tested with VODKA 0.9.2 and Vodka Continued 1.1.5 (Native). Playing on another launcher? Give it a try and tell me how it went!
 
 ## 🔧 Installation
 

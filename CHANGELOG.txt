@@ -1,6 +1,13 @@
 MAZE WHEELS - CHANGES
 =====================
 
+1.1.5
+- Some launchers start mods only after the game has read its parts, for
+  example with VISE alone. The rims were missing from the workshop
+  there. Now they are added afterwards.
+- The log now says what the game runs on, which helps with reports.
+- The rims, prices and settings are unchanged.
+
 1.1.1
 - Maze Wheels, Maze Speedworks and Maze Exhausts now run together with
   VISE's own ViceHook. Before, only the first one worked.

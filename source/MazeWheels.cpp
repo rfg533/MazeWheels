@@ -32,8 +32,10 @@
 #include "main.h"
 #include "natives.h"
 #include "Notes.h"
+#include "Late.h"
+#include "Runner.h"
 
-#define MOD_VERSION "1.1.1"
+#define MOD_VERSION "1.1.5"
 
 namespace {
 
@@ -400,10 +402,7 @@ CatalogueEntry* FindEntry(uintptr_t rva, uint32_t id) {
 
 // ---- Our rims in the game's catalogues ----
 
-// The game calls this for each model entry while it loads. Ours go in right after the one they're copied from.
-Added* AddModelEntryHook(ModelEntryDefinition* definition) {
-    Added* entry = g_origAddModelEntry(definition);
-    if (!definition || definition->id != DONOR_ENTRY || definition->model != DONOR_MODEL || g_entriesAdded) return entry;
+void AddOwnEntries(const ModelEntryDefinition* definition) {
     for (const Rim& rim : RIMS) {
         // Never freed, the game keeps using it even after the plugin is reloaded.
         auto* own = new ModelEntryDefinition(*definition);
@@ -411,15 +410,16 @@ Added* AddModelEntryHook(ModelEntryDefinition* definition) {
         own->model = rim.model;
         if (Added* added = g_origAddModelEntry(own)) added->isNew = true, g_entriesAdded++;
     }
+}
+
+// The game calls this for each model entry while it loads. Ours go in right after the one they're copied from.
+Added* AddModelEntryHook(ModelEntryDefinition* definition) {
+    Added* entry = g_origAddModelEntry(definition);
+    if (definition && definition->id == DONOR_ENTRY && definition->model == DONOR_MODEL && !maze::LATE_TEST && !g_entriesAdded) AddOwnEntries(definition);
     return entry;
 }
 
-Added* AddPartHook(PartDefinition* definition) {
-    Added* part = g_origAddPart(definition);
-    if (!definition || definition->slot != RIM_SLOT) return part;
-    if (definition->item) g_rimItems.push_back(definition->item);
-    g_rimShops |= definition->shops;
-    if (definition->id != DONOR_PART || g_partsAdded) return part;
+void AddOwnParts(const PartDefinition* definition) {
     for (int i = 0; i < RIM_COUNT; i++) {
         auto* own = new PartDefinition(*definition);
         own->id = RIMS[i].part;
@@ -430,6 +430,14 @@ Added* AddPartHook(PartDefinition* definition) {
         g_definitions[i] = own;
         if (Added* added = g_origAddPart(own)) added->isNew = true, g_partsAdded++;
     }
+}
+
+Added* AddPartHook(PartDefinition* definition) {
+    Added* part = g_origAddPart(definition);
+    if (!definition || definition->slot != RIM_SLOT) return part;
+    if (definition->item) g_rimItems.push_back(definition->item);
+    g_rimShops |= definition->shops;
+    if (definition->id == DONOR_PART && !maze::LATE_TEST && !g_partsAdded) AddOwnParts(definition);
     return part;
 }
 
@@ -465,10 +473,7 @@ uint32_t SetsInGame() {
     return sets ? sets->count : 0;
 }
 
-// Without its set the game shows no model at all. The game's function gives nothing back, so they're counted.
-Added* AddModelSetHook(ModelSetDefinition* definition) {
-    Added* set = g_origAddModelSet(definition);
-    if (!definition || definition->model != DONOR_MODEL || g_setsAdded) return set;
+void AddOwnSets(const ModelSetDefinition* definition) {
     for (const Rim& rim : RIMS) {
         ModelSetDefinition* own = nullptr;
         if (!rim.hi) continue;
@@ -480,7 +485,42 @@ Added* AddModelSetHook(ModelSetDefinition* definition) {
         g_origAddModelSet(own);
         g_setsAdded += SetsInGame() - before;
     }
+}
+
+// Without its set the game shows no model at all. The game's function gives nothing back, so they're counted.
+Added* AddModelSetHook(ModelSetDefinition* definition) {
+    Added* set = g_origAddModelSet(definition);
+    if (definition && definition->model == DONOR_MODEL && !maze::LATE_TEST && !g_setsAdded) AddOwnSets(definition);
     return set;
+}
+
+// The same after the game has read its parts: first the sets, then the entries that need them, then the parts. TRUE when all are there.
+bool g_late = false;
+bool AddLate() {
+    if (g_partsAdded == RIM_COUNT && g_entriesAdded == RIM_COUNT) return true;
+    const maze::Late late(g_game);
+    if (g_partsAdded || g_late || !late.Known()) return false;
+    for (uintptr_t rva : {RVA_MODEL_SETS, RVA_MODEL_ENTRIES, RVA_PART_CATALOGUE, RVA_MODEL_CATALOGUE}) if (!late.Loaded(rva)) return false;
+    auto* set = (ModelSetDefinition*)late.Definition<uint64_t>(RVA_MODEL_SETS, DONOR_MODEL);
+    auto* entry = (ModelEntryDefinition*)late.Definition<uint32_t>(RVA_MODEL_ENTRIES, DONOR_ENTRY);
+    auto* part = (PartDefinition*)late.Definition<uint32_t>(RVA_PART_CATALOGUE, DONOR_PART);
+    if (!set || set->model != DONOR_MODEL || !entry || entry->id != DONOR_ENTRY || entry->model != DONOR_MODEL || !part || part->id != DONOR_PART || part->slot != RIM_SLOT) return false;
+    const maze::LateCatalogue* all = late.At(RVA_PART_CATALOGUE);
+    g_rimItems.clear(), g_rimShops = 0;
+    for (uint32_t i = 0; i < all->count; i++) {
+        auto* game = all->offsets[i] ? *(PartDefinition**)(late.Base() + all->offsets[i] + 0x10) : nullptr;
+        if (!game || game->slot != RIM_SLOT) continue;
+        if (game->item) g_rimItems.push_back(game->item);
+        g_rimShops |= game->shops;
+    }
+    if (!late.MakeRoom(RVA_MODEL_SETS, RIM_COUNT) || !late.MakeRoom(RVA_MODEL_ENTRIES, RIM_COUNT) || !late.MakeRoom(RVA_PART_CATALOGUE, RIM_COUNT)) return false;
+    g_late = true;
+    if (!g_setsAdded) AddOwnSets(set);
+    if (!late.Finish<uint64_t>(RVA_MODEL_SETS)) return false;
+    if (!g_entriesAdded) AddOwnEntries(entry);
+    if (!late.Finish<uint32_t>(RVA_MODEL_ENTRIES)) return false;
+    AddOwnParts(part);
+    return late.Finish<uint32_t>(RVA_PART_CATALOGUE) && g_partsAdded == RIM_COUNT && g_entriesAdded == RIM_COUNT;
 }
 
 void* PartsInGroupHook(PartGroup* out, uint32_t group) {
@@ -799,7 +839,7 @@ int FittedRim(Vehicle car) {
 
 // ---- One guarded entry for everything that touches the game's data ----
 
-enum Work { ITEMS_LOADING, ITEMS_IN_GAME, PARTS, PAGES_ADD, PAGES_REMOVE, UNLOCKS, LOOK };
+enum Work { ITEMS_LOADING, ITEMS_IN_GAME, PARTS, PAGES_ADD, PAGES_REMOVE, UNLOCKS, LOOK, LATE };
 
 // For the log of a test: what the game keeps of a rim.
 char FileState(uint64_t model);
@@ -837,6 +877,7 @@ int DoWork(Work work, int index) {
     case ITEMS_LOADING: AddItems("Loading"); return 1;
     case ITEMS_IN_GAME: AddItems("In game"); return 1;
     case PARTS: return OpenRims();
+    case LATE: return AddLate();
     case PAGES_ADD: return UpdatePages(true);
     case UNLOCKS: return AddUnlocks();
     case LOOK: LookAt(RIMS[index]); return 1;
@@ -1164,7 +1205,7 @@ void FirstTry() {
 }
 
 void ScriptMain() {
-    maze::TellNews(IniPath().c_str(), MOD_VERSION, "What's new in Maze Wheels " MOD_VERSION, {"Runs next to Speedworks and Exhausts with VISE alone too.", "Finds its files by itself, also from the plugins folder.", "Tells you when files are missing."});
+    maze::TellNews(IniPath().c_str(), MOD_VERSION, "What's new in Maze Wheels " MOD_VERSION, {"Rims show up on every launcher with VISE alone.", "Finds its files by itself, also from the plugins folder.", "Tells you when files are missing."});
     StartUpdateCheck(); // a game build the mod doesn't know is when an update matters most
     for (int i = 0; !TryStart() && i < (g_game && getGameVersion() ? 1 : 20); i++) scriptWait(500);
     if (!g_ready) {
@@ -1174,6 +1215,10 @@ void ScriptMain() {
     maze::SetName(OWN_PAGE, "Maze Wheels");
     for (const Rim& rim : RIMS) maze::SetName(rim.item, rim.title);
     if (maze::FinishNames("maze_wheels")) LogLine("a", "Names: %d refused, VISE's scripts folder got a file with them.", maze::g_namesRefused);
+    // With VISE alone the mod can start after the game has read its parts. This is the game's own thread, so add them now.
+    for (int i = 0; i < 240 && !g_failed && !Guarded(LATE); i++) Pause(250);
+    if (g_late) LogLine("a", "The game had read its parts before the mod started, so ours were added afterwards%s.", PLAYER::PLAYER_PED_ID().valid() ? ", with the player in the world" : "");
+    LogLine("a", "%s", maze::Surroundings().c_str());
     LogLine("a", "While loading: %d parts of %d, %d model entries and %d sets of %d added, %d rims of the game seen, shop items %s.", (int)g_partsAdded, RIM_COUNT, (int)g_entriesAdded, (int)g_setsAdded, SET_COUNT,
             (int)g_rimItems.size(), g_inTime ? "in time" : "late");
     int menus = -1, rim = -2, asked = 0;
